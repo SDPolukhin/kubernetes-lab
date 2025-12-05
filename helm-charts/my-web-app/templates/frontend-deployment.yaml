@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "my-web-app.fullname" .}}-frontend
+  labels:
+    {{- include "my-web-app.labels" . | nindent 4}}
+    app.kubernetes.io/component: frontend
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "my-web-app.selectorLabels" . | nindent 6}}
+      app.kubernetes.io/component: frontend
+  template:
+    metadata:
+      labels:
+        {{- include "my-web-app.labels" . | nindent 8}}
+        app.kubernetes.io/component: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: "{{ .Values.frontend.image.repository }}:{{ .Values.image.tag }}"
+          volumeMounts:
+          - name: config
+            mountPath: /etc/nginx/conf.d/
+            readOnly: true
+          ports:
+          - containerPort: 80
+          livenessProbe:
+            {{- toYaml .Values.frontend.livenessProbe | nindent 12 }}
+          readinessProbe:
+            {{- toYaml .Values.frontend.readinessProbe | nindent 12 }}
+      volumes:
+      - name: config
+        configMap:
+          name: {{ include "my-web-app.fullname" . }}-nginx-config
+          items:
+            - key: nginx.conf
+              path: default.conf

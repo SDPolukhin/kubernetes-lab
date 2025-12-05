@@ -1,0 +1,45 @@
+replicaCount: 3
+
+image:
+  tag: latest
+
+frontend:
+  image:
+    repository: nginx
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 80
+    initialDelaySeconds: 3
+    periodSeconds: 3
+  readinessProbe:
+    httpGet:
+      path: /ready
+      port: 80
+    initialDelaySeconds: 3
+    periodSeconds: 3
+  service:
+    port: 80
+
+backend:
+  image:
+    repository: sdpolukhin/flask-app
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 5000
+    initialDelaySeconds: 3
+    periodSeconds: 3
+  readinessProbe:
+    httpGet:
+      path: /ready
+      port: 5000
+    initialDelaySeconds: 3
+    periodSeconds: 3
+  service:
+    port: 5000
+
+ingress:
+  enabled: true
+  host: myapp.local
+  className: nginx
